@@ -41,6 +41,17 @@
       <p id="crea-errore" class="errore" role="alert"></p>
       <div class="azioni"><button class="btn btn-primario" type="submit" id="btn-crea">Crea la cassaforte</button></div>
     </form>
+    <details class="foglio" id="importa-v1">
+      <summary>Hai i dati nella prima versione di Compilatutto?</summary>
+      <div class="pila">
+        <p class="nota">Nella prima versione apri «I miei dati», tocca <strong>Copia come testo</strong> e incolla qui. Quando crei la cassaforte li metto dentro, cifrati.</p>
+        <div class="campo">
+          <label class="etichetta" for="v1-testo">Testo copiato dalla prima versione</label>
+          <textarea id="v1-testo" rows="4" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+        <p id="v1-esito" class="nota" aria-live="polite"></p>
+      </div>
+    </details>
     <div class="riga-alternativa">
       <span>Hai già un file Compilatutto?</span>
       <button class="btn btn-piccolo" type="button" data-apri-file>Apri il file</button>
@@ -96,6 +107,10 @@
         <p id="rec-errore" class="errore" role="alert"></p>
         <div class="azioni"><button class="btn btn-primario" type="submit">Imposta la nuova password</button></div>
       </form>
+      <div class="pila">
+        <p class="nota">Non hai nemmeno il codice di recupero? Puoi ricominciare con una cassaforte nuova. Questi dati cifrati non si potranno più aprire.</p>
+        <div class="azioni"><button class="btn" type="button" id="btn-ricomincia">Ricomincia da capo</button></div>
+      </div>
     </details>
     <div class="riga-alternativa">
       <button class="btn btn-piccolo" type="button" data-apri-file>Apri un altro file</button>

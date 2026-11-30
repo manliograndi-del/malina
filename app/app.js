@@ -235,6 +235,15 @@
     } catch (e) { /* niente dati vecchi */ }
     return null;
   }
+  // Dati della versione 1 incollati come testo: restano solo in memoria finché non entrano nella cassaforte
+  let v1Incollato = null;
+  function leggiV1Testo(testo) {
+    try {
+      const s = JSON.parse(testo);
+      if (s && Array.isArray(s.profili) && s.profili.some(function (p) { return p && p.d && Object.keys(pulito(p.d)).length; })) { return s; }
+    } catch (e) { /* non è il testo della versione 1 */ }
+    return null;
+  }
   function cancellaV1() { try { localStorage.removeItem(V1); } catch (e) { /* già cancellati */ } }
   // Un profilo della versione 1 diventa una persona: il primo adulto sono «io», i minori sono figli
   function daV1(s) {
@@ -429,7 +438,7 @@
     if (err.textContent) { return; }
     await occupato($('#btn-crea'), 'Creo la cassaforte…', async function () {
       const nuova = nuovaFamiglia();
-      const v1 = leggiV1();
+      const v1 = leggiV1() || v1Incollato;
       if (v1) {
         unisciPersone(nuova, daV1(v1));
         nuova.impostazioni.daV1 = true;
@@ -443,6 +452,9 @@
       if (v1 && statoFile.nelBrowser) { cancellaV1(); }
       $('#form-crea').reset();
       forzaPassword('');
+      v1Incollato = null;
+      $('#v1-testo').value = '';
+      $('#v1-esito').textContent = '';
       mostraCodice(r.codice, 'app');
     });
   }
@@ -1685,6 +1697,23 @@
     $('#btn-codice-fatto').addEventListener('click', codiceFatto);
     $('#form-sblocca').addEventListener('submit', sblocca);
     $('#form-recupero').addEventListener('submit', recupera);
+    $('#v1-testo').addEventListener('input', function () {
+      const t = $('#v1-testo').value.trim();
+      v1Incollato = t ? leggiV1Testo(t) : null;
+      const n = v1Incollato ? v1Incollato.profili.length : 0;
+      $('#v1-esito').textContent = !t ? '' : (v1Incollato
+        ? 'Trovati ' + (n === 1 ? '1 profilo' : n + ' profili') + ': li metto nella cassaforte quando la crei.'
+        : 'Non riconosco questo testo: copialo di nuovo con «Copia come testo».');
+    });
+    $('#btn-ricomincia').addEventListener('click', async function () {
+      if (!window.confirm('Ricominciare da capo? I dati cifrati salvati qui non si potranno più aprire. Il file sul computer, se c\'è, resta dov\'è.')) { return; }
+      Cassaforte.cancellaCopia();
+      await Cassaforte.scollegaFile();
+      fonte = null;
+      handle = null;
+      file = null;
+      mostraAvvio();
+    });
     $$('[data-apri-file]').forEach(function (b) { b.addEventListener('click', apriFile); });
     $('#file-cassaforte').addEventListener('change', fileScelto);
 

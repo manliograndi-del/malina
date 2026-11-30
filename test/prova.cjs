@@ -347,6 +347,26 @@ function leggiAttesi(attr) {
   await page.click('#btn-sblocca');
   await page.locator('#schermo-app').waitFor({ timeout: 15000 });
   controlla('app: famiglia riaperta', await page.textContent('#lista-persone'), 'MRMario RossiIoLVLucia VerdiMarito o moglie');
+  // Password e codice dimenticati: ricomincia da capo e incolla i dati della prima versione
+  await page.click('#btn-blocca');
+  await page.locator('#schermo-sblocco').waitFor();
+  await page.click('#recupero summary');
+  page.once('dialog', function (d) { d.accept(); });
+  await page.click('#btn-ricomincia');
+  await page.locator('#schermo-avvio').waitFor();
+  controlla('app: ricomincia toglie la copia cifrata', await page.evaluate(function () { return localStorage.getItem('compilatutto.cassaforte'); }), null);
+  await page.click('#importa-v1 summary');
+  await page.fill('#v1-testo', JSON.stringify({ app: 'compilatutto', versione: 1, profili: [{ id: 'a', n: 'Io', t: 'adulto', d: { nome: 'Anna', cognome: 'Neri', codice_fiscale: 'NRENNA70A41L219X' }, x: [] }] }));
+  controlla('app: testo della prima versione riconosciuto', /Trovati 1 profilo/.test(await page.textContent('#v1-esito')), true);
+  await page.fill('#crea-pw', PASSWORD);
+  await page.fill('#crea-pw2', PASSWORD);
+  await page.check('#crea-capito');
+  await page.click('#btn-crea');
+  await page.locator('#codice-recupero').waitFor({ timeout: 15000 });
+  await page.check('#codice-salvato');
+  await page.click('#btn-codice-fatto');
+  controlla('app: dati incollati nella cassaforte nuova', await page.inputValue('#f-nome'), 'Anna');
+  controlla('app: niente in chiaro nel browser', await page.evaluate(function () { return /Anna|Neri|NRENNA/.test(JSON.stringify(localStorage)); }), false);
   await page.evaluate(function () { localStorage.clear(); });
 
   problemi.forEach(function (m) { errori++; console.log('  ✗ errore JavaScript: ' + m); });
